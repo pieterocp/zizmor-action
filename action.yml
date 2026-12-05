@@ -140,7 +140,7 @@ runs:
       shell: bash
 
     - name: Upload SARIF file to GitHub Advanced Security
-      uses: pieterocp/codeql-action/upload-sarif@5a56917b68b7fbfb666e32df0d312a8892c110ec
+      uses: pieterocp/codeql-action/upload-sarif@b1a40e104fd73accc9e354171cb0fd7f064b2be4
       if: ${{ inputs.advanced-security == 'true' }}
       with:
         sarif_file: ${{ steps.run-zizmor.outputs.sarif-file }}

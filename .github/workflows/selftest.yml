@@ -279,10 +279,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/pieterocp/codeql-action/tarball/5a56917b68b7fbfb666e32df0d312a8892c110ec > archive.tgz
+          gh api repos/pieterocp/codeql-action/tarball/b1a40e104fd73accc9e354171cb0fd7f064b2be4 > archive.tgz
           echo "Total entries: $(tar -tzf archive.tgz | wc -l)"
           echo "Entries under .github/ or tests/: $(tar -tzf archive.tgz | sed 's#^[^/]*/##' | grep -cE '^(\.github|tests)/' || true)"
-          echo "Entries under src/ (control): $(tar -tzf archive.tgz | sed 's#^[^/]*/##' | grep -cE '^src/' || true)"
+          echo "Entries under src/ (expect 0): $(tar -tzf archive.tgz | sed "s#^[^/]*/##" | grep -cE "^src/" || true)"
 
   all-selftests-pass:
     if: always()
