@@ -1,6 +1,9 @@
 name: gitattributes benchmark
 
 on:
+  push:
+    branches:
+      - bench/gitattributes-export-ignore
   workflow_dispatch:
     inputs:
       runs:
