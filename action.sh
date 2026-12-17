@@ -100,9 +100,29 @@ while IFS=$'\t' read -r platform sha256 url; do
 done < "${manifest}"
 [[ ${platform:-} == "${target}" ]] || die "No zizmor ${zizmor_version} wheel for ${target}"
 
-for tool in curl unzip; do
-    installed "${tool}" || die "Missing required tool: ${tool}"
-done
+installed curl || die "Missing required tool: curl"
+
+# Windows runners don't ship `unzip`, so fall back to Python's zipfile module.
+python=""
+if ! installed unzip; then
+    for candidate in python3 python; do
+        if installed "${candidate}" && "${candidate}" -c 'import zipfile' >/dev/null 2>&1; then
+            python="${candidate}"
+            break
+        fi
+    done
+    [[ -n "${python}" ]] || die "Missing required tool: unzip (or Python 3)"
+fi
+
+extract_member() {
+    local wheel="$1" member="$2"
+
+    if installed unzip; then
+        unzip -p "${wheel}" "${member}"
+    else
+        "${python}" -c 'import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))' "${wheel}" "${member}"
+    fi
+}
 
 # NOTE: We don't bother cleaning the tempdir up because this is all
 # in an ephemeral job.
@@ -119,7 +139,7 @@ verify_sha256 "${wheel}" "${sha256}" \
 
 # Extract just the `zizmor[.exe]` binary, which is at a fixed path within the wheel.
 zizmor="${wheeldir}/${exe}"
-unzip -p "${wheel}" "zizmor-${zizmor_version}.data/scripts/${exe}" > "${zizmor}"
+extract_member "${wheel}" "zizmor-${zizmor_version}.data/scripts/${exe}" > "${zizmor}"
 chmod +x "${zizmor}"
 
 # Notes:
