@@ -1,2 +1,10 @@
 /action.sh text eol=lf
 /support/locks/* text eol=lf
+
+# Development-only files, excluded from `git archive` / GitHub tarballs
+/.github export-ignore
+/.gitattributes export-ignore
+/Makefile export-ignore
+/README.md export-ignore
+/support/sync-zizmor-versions.py export-ignore
+/support/sync-zizmor-versions.py.lock export-ignore
